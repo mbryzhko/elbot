@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Grid electricity monitor: polls a GPIO pin with raspi-gpio and reports to Telegram.
+# Grid electricity monitor: polls a GPIO pin with pinctrl and reports to Telegram.
 # Signal 1 = no electricity (OFF_GRID), 0 = power OK (ON_GRID).
 # Also answers "/status" messages from allowed chats with the current state.
 set -u
@@ -25,13 +25,18 @@ if [ -z "$TOKEN" ] || [ -z "$CHAT_ID" ]; then
   log "ELBOT_TELEGRAM_TOKEN and ELBOT_TELEGRAM_CHAT_ID must be set"
   exit 1
 fi
-for cmd in curl raspi-gpio jq; do
+for cmd in curl pinctrl jq; do
   command -v "$cmd" >/dev/null 2>&1 || { log "required command not found: $cmd"; exit 1; }
 done
 
 # Prints the pin level (0/1); prints nothing on read error.
+# pinctrl prints "-" (and a non-zero exit status) when the level can't be read.
 read_level() {
-  raspi-gpio get "$PIN" 2>/dev/null | sed -n 's/.*level=\([01]\).*/\1/p'
+  local lvl
+  lvl="$(pinctrl lev "$PIN" 2>/dev/null)"
+  case "$lvl" in
+    0|1) echo "$lvl" ;;
+  esac
 }
 
 status_of() {

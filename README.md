@@ -1,6 +1,6 @@
 # elbot
 
-A lightweight electricity grid monitor for Raspberry Pi. It polls a GPIO pin with `raspi-gpio` and sends a Telegram message whenever the grid power is lost or restored. You can also ask it for the current state at any time by sending `/status` to the bot.
+A lightweight electricity grid monitor for Raspberry Pi. It polls a GPIO pin with `pinctrl` and sends a Telegram message whenever the grid power is lost or restored. You can also ask it for the current state at any time by sending `/status` to the bot.
 
 - Signal `1` on the pin → grid is **OFF** (no electricity)
 - Signal `0` on the pin → grid is **ON** (power OK)
@@ -9,7 +9,7 @@ Runs as a systemd service and survives reboots.
 
 ## Requirements
 
-- Raspberry Pi with `raspi-gpio`, `curl`, and `jq` installed
+- Raspberry Pi with `pinctrl`, `curl`, and `jq` installed
 - A Telegram bot token and a chat ID to send notifications to
 
 ## Installation
